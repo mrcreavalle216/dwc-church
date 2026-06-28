@@ -169,7 +169,37 @@
   .modal .gbtn svg{width:18px;height:18px;}
   .modal .x{position:absolute;top:10px;right:10px;background:none;border:none;font-size:18px;color:var(--muted);cursor:pointer;}
 
-  @media print{.tabbar,.appbar .iconbtn{display:none;}.screen{display:block !important;}}
+  /* ===== Desktop layout ===== */
+  .appnav{display:none;}
+  @media(min-width:860px){
+    .app{max-width:1080px;box-shadow:0 0 80px rgba(20,35,70,.10);}
+    .appbar{padding:16px 32px;gap:18px;}
+    .appbar .spacer{display:none;}
+    .appnav{display:flex;gap:4px;flex:1;justify-content:center;}
+    .navlink{font-family:var(--ui);font-weight:700;font-size:13px;color:rgba(255,255,255,.82);text-transform:uppercase;letter-spacing:.04em;
+      padding:8px 14px;border-radius:8px;cursor:pointer;text-decoration:none;position:relative;transition:.15s;}
+    .navlink:hover{color:#fff;background:rgba(255,255,255,.08);}
+    .navlink.active{color:#fff;}
+    .navlink.active::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;background:var(--gold);border-radius:2px;}
+    .tabbar{display:none;}
+    main{padding:32px 32px 56px;}
+    .screen{max-width:920px;margin:0 auto;}
+    .qa-grid{grid-template-columns:repeat(4,1fr);}
+    #serveList{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+    #serveList .serve-card{margin-bottom:0;}
+    #eventList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+    #eventList .event{margin-bottom:0;}
+    .hero{padding:44px 40px;}
+    .hero h1{font-size:44px;max-width:72%;}
+    .hero p{font-size:16px;max-width:60%;}
+    .hero .art{width:210px;}
+    h2.screen-ttl{font-size:34px;}
+    .prayer-group{columns:1;}
+  }
+  @media(min-width:1040px){
+    #prayerList .prayer-group{break-inside:avoid;}
+  }
+  @media print{.tabbar,.appbar .iconbtn,.appnav{display:none;}.screen{display:block !important;}}
 </style>
 </head>
 <body>
@@ -198,6 +228,12 @@
   <div class="appbar">
     <svg class="logo"><use href="#logo"/></svg>
     <div><div class="sub">Dominion World Center</div><div class="ttl">Georgetown, Guyana</div></div>
+    <nav class="appnav" id="appnav">
+      <a class="navlink active" data-go="welcome">Welcome</a>
+      <a class="navlink" data-go="bulletin">Bulletin</a>
+      <a class="navlink" data-go="serve">Serve</a>
+      <a class="navlink" data-go="prayer">Prayer</a>
+    </nav>
     <div class="spacer"></div>
     <button class="iconbtn" id="darkBtn" title="Dark mode">🌙</button>
   </div>
@@ -392,6 +428,7 @@
     $$(".screen").forEach(function(s){s.classList.remove("active");});
     var el=$("#screen-"+name); if(el) el.classList.add("active");
     $$(".tab").forEach(function(t){t.classList.toggle("active",t.dataset.go===name);});
+    $$(".navlink").forEach(function(t){t.classList.toggle("active",t.dataset.go===name);});
     window.scrollTo({top:0,behavior:"smooth"});
     if(name==="prayer") loadPrayers();
   }
