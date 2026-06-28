@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0F1A">
+<meta name="description" content="Dominion World Center — a Christ-centered church in Georgetown, Guyana. Sundays at 8:30 AM. Welcome, bulletin, ways to serve, and prayer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Dominion World Center</title>
+<style>
+  :root{
+    --navy:#111827;--navy-2:#1A2744;--teal:#1A5C5E;
+    --gold:#E8862A;--gold-2:#F4A85C;--cyan:#00B4D8;
+    --ink:#111827;--muted:#6B7280;--bg:#F3F4F6;--card:#fff;--line:#E5E7EB;
+    --green:#1A5C5E;--red:#B71C34;--soft:#F8F9FA;
+    --grad-hero:linear-gradient(135deg,#0A0F1A 0%,#1A2744 50%,#1A5C5E 100%);
+    --grad-accent:linear-gradient(135deg,#E8862A 0%,#B71C34 100%);
+    --grad-cyan:linear-gradient(135deg,#00B4D8 0%,#1A5C5E 100%);
+    --serif:'Playfair Display',Georgia,serif;--ui:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --radius:18px;--shadow:0 6px 22px rgba(10,15,26,.10);--shadow-lg:0 14px 40px rgba(10,15,26,.20);
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased;}
+  body.dark{--ink:#e8edf5;--muted:#9aa6ba;--bg:#0A0F1A;--card:#141b2a;--line:#28303f;--soft:#171f2d;
+    --shadow:0 6px 22px rgba(0,0,0,.5);--shadow-lg:0 14px 40px rgba(0,0,0,.6);}
+  h1,h2,h3,h4{font-family:var(--serif);}
+  .ui,.kicker,.tab,.btn,.pill,.chip,.tag{font-family:var(--ui);}
+
+  .app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 60px rgba(20,35,70,.12);}
+  .appbar{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;padding:13px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 14px rgba(0,0,0,.2);}
+  .appbar .logo{width:34px;height:34px;flex:none;}
+  .appbar .sub{font-family:var(--ui);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-2);}
+  .appbar .ttl{font-family:var(--ui);font-weight:800;font-size:15px;line-height:1.1;}
+  .appbar .spacer{flex:1;}
+  .iconbtn{background:rgba(255,255,255,.12);border:none;color:#fff;width:38px;height:38px;border-radius:12px;font-size:16px;cursor:pointer;display:grid;place-items:center;}
+  main{padding:16px 16px 110px;}
+  .screen{display:none;animation:fade .35s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:60;}
+  .tabbar-inner{max-width:520px;margin:0 auto;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + var(--safe-b));box-shadow:0 -6px 24px rgba(20,35,70,.10);}
+  .tab{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:700;padding:5px 2px;border-radius:12px;font-family:var(--ui);}
+  .tab svg{width:23px;height:23px;}
+  .tab.active{color:var(--navy);}
+  body.dark .tab.active{color:var(--gold-2);}
+
+  h2.screen-ttl{font-size:26px;font-weight:800;margin:4px 0 4px;letter-spacing:-.01em;}
+  .kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px;}
+  .lead{color:var(--muted);font-size:14.5px;margin:0 0 16px;}
+  h3{font-size:18px;margin:24px 0 8px;}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;}
+
+  .hero{background:var(--grad-hero);color:#fff;border-radius:24px;padding:26px 22px;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:var(--shadow-lg);}
+  .hero .art{position:absolute;right:-14px;bottom:-14px;width:150px;opacity:.95;}
+  .hero .hk{font-family:var(--ui);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-2);font-weight:700;}
+  .hero h1{font-size:30px;font-weight:800;margin:8px 0 10px;line-height:1.08;max-width:80%;}
+  .hero h1 em{color:var(--gold-2);font-style:italic;}
+  .hero p{margin:0 0 16px;font-size:14px;color:#d6deec;max-width:84%;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:13px;letter-spacing:.03em;text-transform:uppercase;
+    padding:13px 20px;border-radius:30px;border:none;cursor:pointer;text-decoration:none;}
+  .btn-primary{background:var(--grad-accent);color:#fff;box-shadow:0 6px 18px rgba(232,134,42,.4);}
+  .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);}
+  .btn-block{width:100%;}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;}
+
+  .timecard{display:flex;gap:12px;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px;align-items:center;}
+  .timecard .when{font-family:var(--serif);font-weight:800;font-size:22px;color:var(--navy);}
+  body.dark .timecard .when{color:var(--gold-2);}
+  .timecard .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700;font-family:var(--ui);}
+
+  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .qa{background:var(--card);border:none;border-radius:16px;box-shadow:var(--shadow);padding:16px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;font-family:inherit;color:var(--ink);}
+  .qa svg{width:26px;height:26px;color:var(--navy);}
+  body.dark .qa svg{color:var(--gold-2);}
+  .qa .qt{font-weight:700;font-size:14px;font-family:var(--ui);}
+  .qa .qd{font-size:11.5px;color:var(--muted);}
+
+  .verse{font-style:italic;color:var(--muted);border-left:4px solid var(--gold);background:var(--soft);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0;font-size:14px;}
+  .verse b{color:var(--navy);font-style:normal;}
+  body.dark .verse b{color:var(--gold-2);}
+
+  .order{list-style:none;padding:0;margin:8px 0;counter-reset:o;}
+  .order li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);}
+  .order li:last-child{border-bottom:none;}
+  .order .n{counter-increment:o;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--ui);font-weight:800;font-size:13px;display:grid;place-items:center;flex:none;}
+  .order .n::before{content:counter(o);}
+  .order .ot{font-weight:700;font-size:14px;}
+  .order .od{font-size:12.5px;color:var(--muted);}
+
+  .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:30px;background:var(--soft);color:var(--gold);margin-bottom:8px;}
+  .listenul{margin:8px 0 0;padding-left:20px;}
+  .listenul li{font-size:14px;margin-bottom:7px;}
+  .notes{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:14px;background:var(--soft);color:var(--ink);resize:vertical;}
+  .notehint{font-size:11.5px;color:var(--muted);margin:6px 0 8px;}
+
+  .event{display:flex;gap:14px;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:13px 14px;margin-bottom:10px;align-items:flex-start;}
+  .event .date{width:52px;flex:none;text-align:center;background:var(--soft);border-radius:10px;padding:6px 0;}
+  .event .date .m{font-family:var(--ui);font-size:10px;font-weight:800;text-transform:uppercase;color:var(--gold);letter-spacing:.05em;}
+  .event .date .d{font-family:var(--serif);font-size:20px;font-weight:800;color:var(--navy);line-height:1;}
+  body.dark .event .date .d{color:var(--gold-2);}
+  .event .et{font-weight:700;font-size:14.5px;}
+  .event .ew{font-size:12px;color:var(--gold);font-weight:700;font-family:var(--ui);margin:1px 0 4px;}
+  .event .ed{font-size:13px;color:var(--muted);}
+
+  .serve-card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px;}
+  .serve-card .sh{display:flex;align-items:center;gap:12px;}
+  .serve-card .sic{width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;flex:none;}
+  .serve-card .sic svg{width:26px;height:26px;color:var(--navy);}
+  body.dark .serve-card .sic svg{color:var(--gold-2);}
+  .serve-card .st{font-weight:700;font-size:16px;}
+  .serve-card .sd{font-size:13.5px;color:var(--muted);margin:8px 0 10px;}
+  .serve-card a.btn{font-size:12px;padding:10px 16px;}
+
+  /* Prayer */
+  .pcat{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;-webkit-overflow-scrolling:touch;}
+  .pcat::-webkit-scrollbar{display:none;}
+  .pchip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-family:var(--ui);font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:30px;cursor:pointer;white-space:nowrap;}
+  .pchip.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  body.dark .pchip.active{background:var(--gold);color:#21160a;border-color:var(--gold);}
+  .prayer-group{margin-bottom:18px;}
+  .prayer-group h3{display:flex;align-items:center;gap:8px;}
+  .prayer-group .cnt{font-family:var(--ui);font-size:11px;font-weight:700;color:#fff;background:var(--gold);border-radius:20px;padding:1px 9px;}
+  .prayer{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:13px 15px;margin-bottom:9px;border-left:4px solid var(--gold);}
+  .prayer .pr-text{font-size:14px;}
+  .prayer .pr-meta{font-size:11.5px;color:var(--muted);margin-top:5px;font-family:var(--ui);}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-family:var(--ui);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px;}
+  .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:15px;background:var(--soft);color:var(--ink);}
+  .field textarea{min-height:100px;resize:vertical;}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);}
+  .msg{font-family:var(--ui);font-size:13px;border-radius:10px;padding:10px 12px;margin:8px 0;display:none;}
+  .msg.show{display:block;}
+  .msg.ok{background:#e6f4ec;color:var(--green);}
+  .msg.err{background:#fbecec;color:var(--red);}
+  .admin-row{display:flex;gap:8px;align-items:center;margin-top:8px;}
+  .admin-row .btn{font-size:11px;padding:8px 12px;}
+  .btn-approve{background:var(--green);color:#fff;}
+  .btn-del{background:var(--red);color:#fff;}
+  .status-tag{font-family:var(--ui);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:20px;}
+  .status-pending{background:#faf0e0;color:#9a6a1c;}
+  .status-approved{background:#e6f4ec;color:var(--green);}
+
+  .footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 0 4px;}
+  .footer .v{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--navy);margin-bottom:8px;}
+  body.dark .footer .v{color:var(--gold-2);}
+  .footer a{color:var(--gold);text-decoration:none;font-weight:700;}
+  .socials{display:flex;gap:14px;justify-content:center;margin:10px 0;}
+  .socials a{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--navy);}
+  body.dark .socials a{color:var(--gold-2);}
+  .socials svg{width:18px;height:18px;}
+
+  /* Auth modal */
+  .modal{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;padding:18px;}
+  .modal.open{display:flex;}
+  .modal .bd{position:absolute;inset:0;background:rgba(0,0,0,.7);}
+  .modal .box{position:relative;z-index:1;background:var(--card);border-radius:20px;box-shadow:var(--shadow-lg);padding:24px;max-width:380px;width:100%;text-align:center;}
+  .modal h3{margin:0 0 6px;color:var(--navy);}
+  body.dark .modal h3{color:var(--gold-2);}
+  .modal p{font-size:13px;color:var(--muted);margin:0 0 14px;}
+  .modal .btn{width:100%;margin-bottom:8px;}
+  .modal .gbtn{background:#fff;color:#1f2530;border:1.5px solid #dadce0;display:flex;align-items:center;justify-content:center;gap:10px;text-transform:none;font-weight:700;}
+  .modal .gbtn svg{width:18px;height:18px;}
+  .modal .x{position:absolute;top:10px;right:10px;background:none;border:none;font-size:18px;color:var(--muted);cursor:pointer;}
+
+  @media print{.tabbar,.appbar .iconbtn{display:none;}.screen{display:block !important;}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="logo" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#0A0F1A"/><path d="M24 11l3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L15 18l6-1z" fill="#E8862A"/></symbol>
+  <symbol id="hero-art" viewBox="0 0 160 160"><circle cx="80" cy="74" r="60" fill="#fff" opacity="0.06"/><path d="M80 30l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="none" stroke="#F4A85C" stroke-width="4" stroke-linejoin="round"/><path d="M118 50c8 8 8 40 0 48M42 50c-8 8-8 40 0 48" stroke="#00B4D8" stroke-width="4" stroke-linecap="round" opacity="0.5"/></symbol>
+  <symbol id="t-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></symbol>
+  <symbol id="t-bulletin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z" transform="translate(1 0)"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="t-serve" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></symbol>
+  <symbol id="t-prayer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1 4-3 5-3 9a3 3 0 0 0 6 0c0-4-2-5-3-9z"/><path d="M9 21h6"/></symbol>
+  <symbol id="i-visit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></symbol>
+  <symbol id="i-give" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></symbol>
+  <symbol id="i-disciple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 8l10 5 10-5z"/><path d="M6 10.5V16c0 1 3 3 6 3s6-2 6-3v-5.5"/></symbol>
+  <symbol id="i-men" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-outreach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-media" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></symbol>
+  <symbol id="i-kids" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M7 21v-3a5 5 0 0 1 10 0v3"/></symbol>
+  <symbol id="s-fb" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V6h-3c-2 0-3 1-3 3v2H8v3h3v6h3v-6h2.5l.5-3H14V9z"/></symbol>
+  <symbol id="s-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="s-yt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M11 9.5l4 2.5-4 2.5z" fill="currentColor"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <div class="appbar">
+    <svg class="logo"><use href="#logo"/></svg>
+    <div><div class="sub">Dominion World Center</div><div class="ttl">Georgetown, Guyana</div></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="darkBtn" title="Dark mode">🌙</button>
+  </div>
+
+  <main>
+  <!-- ===== WELCOME ===== -->
+  <section class="screen active" id="screen-welcome">
+    <div class="hero">
+      <svg class="art" viewBox="0 0 160 160"><use href="#hero-art"/></svg>
+      <div class="hk">Welcome home</div>
+      <h1>There's a place for <em>you</em>.</h1>
+      <p>Dominion World Center is a Christ-centered family in Georgetown, Guyana. Come exactly as you are — we'll save you a seat.</p>
+      <div class="btnrow">
+        <a class="btn btn-primary" href="https://dominionwc.org/visit.html" target="_blank" rel="noopener">Plan your visit →</a>
+        <a class="btn btn-ghost" href="https://youtube.com/@dominionwc" target="_blank" rel="noopener">Watch a message</a>
+      </div>
+    </div>
+
+    <div class="timecard">
+      <div><div class="lbl">Sunday Gathering</div><div class="when">8:30 AM</div></div>
+      <div class="spacer" style="flex:1"></div>
+      <div style="text-align:right"><div class="lbl">Where</div><div style="font-size:13px;color:var(--muted)">Georgetown, Guyana</div></div>
+    </div>
+
+    <h3>Jump in</h3>
+    <div class="qa-grid">
+      <button class="qa" data-go="bulletin"><svg><use href="#t-bulletin"/></svg><span class="qt">This week's bulletin</span><span class="qd">Service + teaching</span></button>
+      <button class="qa" data-go="serve"><svg><use href="#t-serve"/></svg><span class="qt">Ways to serve</span><span class="qd">Find your place</span></button>
+      <button class="qa" data-go="prayer"><svg><use href="#t-prayer"/></svg><span class="qt">Prayer wall</span><span class="qd">Pray + submit</span></button>
+      <a class="qa" href="https://dominionwc.org/give.html" target="_blank" rel="noopener"><svg><use href="#i-give"/></svg><span class="qt">Give</span><span class="qd">Partner with us</span></a>
+    </div>
+
+    <h3>Why we exist</h3>
+    <div class="card">
+      <p style="margin-top:0;font-size:14.5px;">We're raising nation-changers who transform their spheres of influence — family, workplace, marketplace, and community — for the glory of God.</p>
+      <p style="font-size:14px;"><b>Discipleship.</b> Deep, transformative relationships centered on Christ.<br>
+      <b>Empowered living.</b> Unlocking your God-given potential and purpose.<br>
+      <b>Nation shaping.</b> Influencing culture and community with the love of Christ.</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:0;">Led by Apostle Whalen Timothy King &amp; Prophet Deborah Triceia King.</p>
+    </div>
+
+    <div class="verse">"Go into all the world and proclaim the gospel." <b>— Mark 16:15</b></div>
+  </section>
+
+  <!-- ===== BULLETIN ===== -->
+  <section class="screen" id="screen-bulletin">
+    <div class="kicker">Sunday Bulletin</div>
+    <h2 class="screen-ttl">Welcome</h2>
+    <p class="lead" id="bulletinDate">This Lord's Day</p>
+    <div class="card">
+      <p style="margin:0;font-size:14.5px;">Whether it's your first time or you've been with us for years, you belong here. Settle in, worship freely, and expect to meet with God today.</p>
+    </div>
+
+    <h3>This morning at DWC</h3>
+    <ol class="order">
+      <li><span class="n"></span><span><span class="ot">Welcome &amp; arrival</span><span class="od"> Come in, connect, find a seat</span></span></li>
+      <li><span class="n"></span><span><span class="ot">Worship</span><span class="od"> Sunday Gathering, 8:30 AM</span></span></li>
+      <li><span class="n"></span><span><span class="ot">The Word</span><span class="od"> Today's teaching</span></span></li>
+      <li><span class="n"></span><span><span class="ot">Communion &amp; response</span><span class="od"> Remember Him together</span></span></li>
+      <li><span class="n"></span><span><span class="ot">Fellowship</span><span class="od"> Stay and connect after service</span></span></li>
+    </ol>
+
+    <h3>Today's teaching</h3>
+    <div class="card">
+      <span class="pill">Walking in Kingdom Authority</span>
+      <p style="margin:2px 0;font-size:13px;color:var(--muted)"><b style="color:var(--ink)">Apostle Whalen Timothy King</b></p>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Scripture: come ready to open the Word together</p>
+      <p style="font-size:14px;margin:0;">What does it mean to carry the authority of heaven into your everyday life? Not as a title, but as a lifestyle of purpose and influence.</p>
+      <h4 style="font-size:14px;margin:16px 0 6px;font-family:var(--ui);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)">Listen for this</h4>
+      <ul class="listenul">
+        <li>Where is God inviting me to walk in greater obedience this week?</li>
+        <li>What sphere of influence has He entrusted to me?</li>
+        <li>What would change if I lived as though heaven backs me?</li>
+      </ul>
+      <h4 style="font-size:14px;margin:16px 0 6px;font-family:var(--ui);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)">Your notes</h4>
+      <p class="notehint">Type during the message. Saves on your device.</p>
+      <textarea class="notes" id="sermonNotes" placeholder="Notes from today's message…"></textarea>
+      <div class="btnrow" style="margin-top:8px">
+        <button class="btn btn-primary" id="emailNotes" style="flex:1">Email these to me</button>
+        <button class="btn btn-ghost" id="clearNotes" style="background:var(--soft);color:var(--ink);border:1px solid var(--line);">Clear</button>
+      </div>
+    </div>
+
+    <h3>Service times</h3>
+    <div class="card">
+      <p style="margin:0;font-size:14px;"><b>Sundays</b> — Sunday Gathering, 8:30 AM<br><span style="color:var(--muted);font-size:13px">Worship, the Word, and community in Georgetown.</span></p>
+    </div>
+
+    <h3>Mission &amp; vision</h3>
+    <div class="card">
+      <p style="margin:0 0 10px;font-size:14px;"><b>Mission.</b> To raise nation-changers who transform their spheres of influence for Christ — in family, workplace, marketplace, and community.</p>
+      <p style="margin:0;font-size:14px;"><b>Vision.</b> A movement of empowered believers who understand their identity and destiny in Christ.</p>
+    </div>
+
+    <a class="btn btn-primary btn-block" href="https://dominionwc.org/give.html" target="_blank" rel="noopener" style="margin-bottom:10px">Give online →</a>
+    <button class="btn btn-block" data-go="prayer" style="background:var(--soft);color:var(--ink);border:1px solid var(--line);">Need prayer? Share a request →</button>
+  </section>
+
+  <!-- ===== SERVE ===== -->
+  <section class="screen" id="screen-serve">
+    <div class="kicker">Get involved</div>
+    <h2 class="screen-ttl">Serve</h2>
+    <p class="lead">A real church happens between Sundays. Here's where you can jump in and grow with us.</p>
+    <div id="serveList"></div>
+
+    <h3>What's coming up</h3>
+    <div id="eventList"></div>
+  </section>
+
+  <!-- ===== PRAYER ===== -->
+  <section class="screen" id="screen-prayer">
+    <div class="kicker">Prayer &amp; Praise</div>
+    <h2 class="screen-ttl">Prayer Wall</h2>
+    <p class="lead">These are matters shared in faith by our family. Please pray, and submit your own below.</p>
+
+    <button class="btn btn-primary btn-block" id="openSubmit" style="margin-bottom:14px">+ Submit a prayer request</button>
+
+    <div class="pcat" id="prayerCats"></div>
+    <div id="prayerList"></div>
+    <div class="card" id="prayerEmpty" style="display:none;text-align:center;color:var(--muted)">No requests posted yet. Be the first to share one above.</div>
+
+    <div class="footer" style="margin-top:10px">
+      <span id="adminLink" style="cursor:pointer;color:var(--gold);font-family:var(--ui);font-weight:700;font-size:12px">Prayer team sign-in</span>
+    </div>
+  </section>
+
+  <div class="footer">
+    <div class="v">"For God so loved the world that he gave his one and only Son…" — John 3:16</div>
+    <div class="socials">
+      <a href="https://facebook.com/dominionworldcenter" target="_blank" rel="noopener"><svg><use href="#s-fb"/></svg></a>
+      <a href="https://instagram.com/dominionworldcenter" target="_blank" rel="noopener"><svg><use href="#s-ig"/></svg></a>
+      <a href="https://youtube.com/@dominionwc" target="_blank" rel="noopener"><svg><use href="#s-yt"/></svg></a>
+    </div>
+    Dominion World Center · Georgetown, Guyana<br>
+    <a href="https://dominionwc.org" target="_blank" rel="noopener">dominionwc.org</a>
+  </div>
+  </main>
+
+  <nav class="tabbar"><div class="tabbar-inner">
+    <button class="tab active" data-go="welcome"><svg><use href="#t-home"/></svg><span>Welcome</span></button>
+    <button class="tab" data-go="bulletin"><svg><use href="#t-bulletin"/></svg><span>Bulletin</span></button>
+    <button class="tab" data-go="serve"><svg><use href="#t-serve"/></svg><span>Serve</span></button>
+    <button class="tab" data-go="prayer"><svg><use href="#t-prayer"/></svg><span>Prayer</span></button>
+  </div></nav>
+</div>
+
+<!-- Submit prayer modal -->
+<div class="modal" id="submitModal">
+  <div class="bd" data-mclose></div>
+  <div class="box">
+    <button class="x" data-mclose>✕</button>
+    <h3>Share a prayer request</h3>
+    <p>Our prayer team will lift this up. Leave your name blank to stay anonymous.</p>
+    <div class="msg" id="submitMsg"></div>
+    <form id="prayerForm">
+      <div class="field"><label>Category</label><select id="pfCat"></select></div>
+      <div class="field"><label>Your name (optional)</label><input id="pfName" type="text" placeholder="Anonymous"></div>
+      <div class="field"><label>Request</label><textarea id="pfText" required placeholder="How can we pray for you?"></textarea></div>
+      <button class="btn btn-primary btn-block" type="submit">Submit request</button>
+    </form>
+  </div>
+</div>
+
+<!-- Admin sign-in modal -->
+<div class="modal" id="authModal">
+  <div class="bd" data-mclose></div>
+  <div class="box">
+    <button class="x" data-mclose>✕</button>
+    <h3>Prayer team sign-in</h3>
+    <p>For leaders to review and approve requests.</p>
+    <div class="msg" id="authMsg"></div>
+    <form id="magicForm">
+      <div class="field"><input id="authEmail" type="email" placeholder="you@email.com" required></div>
+      <button class="btn btn-primary btn-block" type="submit">Email me a sign-in link</button>
+    </form>
+    <button class="btn gbtn btn-block" id="googleBtn"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL="https://ozvflddrqiyfbgigmaib.supabase.co";
+  var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96dmZsZGRycWl5ZmJnaWdtYWliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzMzA1NzAsImV4cCI6MjA5NzkwNjU3MH0.1IWcMzL0Mb88GW_heKmtdgEzqyyXvG3_wXMOcQWg-Pw";
+  var ENABLE_GOOGLE=true;
+  var CATS=["General","Events","Health","Travel","Visitors"];
+  var $=function(s,c){return (c||document).querySelector(s);};
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));};
+
+  /* nav */
+  function go(name){
+    $$(".screen").forEach(function(s){s.classList.remove("active");});
+    var el=$("#screen-"+name); if(el) el.classList.add("active");
+    $$(".tab").forEach(function(t){t.classList.toggle("active",t.dataset.go===name);});
+    window.scrollTo({top:0,behavior:"smooth"});
+    if(name==="prayer") loadPrayers();
+  }
+  $$("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.go);});});
+
+  /* dark mode */
+  var darkBtn=$("#darkBtn");
+  function setDark(on){document.body.classList.toggle("dark",on);darkBtn.textContent=on?"☀️":"🌙";try{localStorage.setItem("dwc_church_dark",on?"1":"0");}catch(e){}}
+  darkBtn.addEventListener("click",function(){setDark(!document.body.classList.contains("dark"));});
+  try{if(localStorage.getItem("dwc_church_dark")==="1")setDark(true);}catch(e){}
+
+  /* bulletin date */
+  try{
+    var d=new Date(); var day=d.getDay(); var diff=(7-day)%7; var sun=new Date(d); sun.setDate(d.getDate()+diff);
+    $("#bulletinDate").textContent=sun.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  }catch(e){}
+
+  /* sermon notes */
+  var notes=$("#sermonNotes");
+  try{ notes.value=localStorage.getItem("dwc_sermon_notes")||""; }catch(e){}
+  notes.addEventListener("input",function(){try{localStorage.setItem("dwc_sermon_notes",notes.value);}catch(e){}});
+  $("#clearNotes").addEventListener("click",function(){ if(confirm("Clear your notes?")){notes.value="";try{localStorage.removeItem("dwc_sermon_notes");}catch(e){}} });
+  $("#emailNotes").addEventListener("click",function(){
+    var subj=encodeURIComponent("My DWC sermon notes"); var body=encodeURIComponent(notes.value||"");
+    window.location.href="mailto:?subject="+subj+"&body="+body;
+  });
+
+  /* serve + events content */
+  var serve=[
+    {ic:"i-disciple",t:"R.E.A.L. Network",d:"Regional Exchange Apostolic Leadership — grow in authentic, Christ-centered community.",cta:"I'm interested"},
+    {ic:"i-men",t:"Go-Forum",d:"Men's mentoring — being sharpened together to lead at home, work, and church.",cta:"Join the men"},
+    {ic:"i-outreach",t:"CAN Outreach",d:"Community Action Network — serve our neighborhood and show Christ's love in practical ways.",cta:"Serve with us"},
+    {ic:"i-media",t:"Media & Podcast Ministry",d:"Use media to amplify the message of Christ — audio, video, and online content.",cta:"Help create"},
+    {ic:"i-kids",t:"Children's Ministry",d:"Pour into the next generation through Sunday School and kids discipleship.",cta:"Serve kids"}
+  ];
+  var sl=$("#serveList");
+  serve.forEach(function(s){
+    var subj=encodeURIComponent("Interested in serving: "+s.t);
+    var body=encodeURIComponent("Hi DWC,\n\nI'd love to learn more about getting involved with \""+s.t+"\". Please let me know the next step.\n\nThanks,");
+    var d=document.createElement("div");d.className="serve-card";
+    d.innerHTML='<div class="sh"><div class="sic"><svg><use href="#'+s.ic+'"/></svg></div><div class="st">'+s.t+'</div></div>'+
+      '<div class="sd">'+s.d+'</div><a class="btn btn-primary" href="mailto:info@dominionwc.org?subject='+subj+'&body='+body+'">'+s.cta+' →</a>';
+    sl.appendChild(d);
+  });
+  var events=[
+    {m:"Sun",d:"",t:"Sunday Gathering",w:"Every Sunday · 8:30 AM",ed:"Worship, the Word, and community in Georgetown."},
+    {m:"Wk",d:"",t:"R.E.A.L. Network Groups",w:"Midweek",ed:"Small-group discipleship and fellowship."},
+    {m:"Mo",d:"",t:"Go-Forum (Men)",w:"Monthly",ed:"Men gathering for prayer, scripture, and mentoring."},
+    {m:"Qtr",d:"",t:"CAN Community Outreach",w:"Seasonal",ed:"Serving and blessing our neighborhood together."}
+  ];
+  var el=$("#eventList");
+  events.forEach(function(e){
+    var x=document.createElement("div");x.className="event";
+    x.innerHTML='<div class="date"><div class="m">'+e.m+'</div><div class="d">'+(e.d||'•')+'</div></div>'+
+      '<div><div class="et">'+e.t+'</div><div class="ew">'+e.w+'</div><div class="ed">'+e.ed+'</div></div>';
+    el.appendChild(x);
+  });
+
+  /* ---------- Supabase prayer wall ---------- */
+  var sb = (window.supabase && SUPABASE_URL) ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+  var currentUser=null, isLeader=false, activeCat="All";
+
+  // category chips
+  var cats=$("#prayerCats");
+  ["All"].concat(CATS).forEach(function(c){
+    var b=document.createElement("button");b.className="pchip"+(c==="All"?" active":"");b.textContent=c;
+    b.addEventListener("click",function(){activeCat=c;$$(".pchip",cats).forEach(function(x){x.classList.remove("active");});b.classList.add("active");renderPrayers();});
+    cats.appendChild(b);
+  });
+  // submit form category options
+  var pfCat=$("#pfCat"); CATS.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;pfCat.appendChild(o);});
+
+  var allPrayers=[];
+  function loadPrayers(){
+    if(!sb){ $("#prayerEmpty").style.display="block"; return; }
+    var q=sb.from("prayer_requests").select("*").order("created_at",{ascending:false});
+    q.then(function(r){ allPrayers=r.data||[]; renderPrayers(); });
+  }
+  function renderPrayers(){
+    var list=$("#prayerList"); list.innerHTML="";
+    var rows=allPrayers.filter(function(p){ return isLeader ? true : p.status==="approved"; });
+    if(activeCat!=="All") rows=rows.filter(function(p){return p.category===activeCat;});
+    if(!rows.length){ $("#prayerEmpty").style.display="block"; return; }
+    $("#prayerEmpty").style.display="none";
+    var groups={};
+    rows.forEach(function(p){ (groups[p.category]=groups[p.category]||[]).push(p); });
+    CATS.forEach(function(cat){
+      if(!groups[cat]) return;
+      var g=document.createElement("div");g.className="prayer-group";
+      g.innerHTML='<h3>'+cat+' <span class="cnt">'+groups[cat].length+'</span></h3>';
+      groups[cat].forEach(function(p){
+        var when=p.created_at?new Date(p.created_at).toLocaleDateString():"";
+        var who=p.name?p.name:"Anonymous";
+        var card=document.createElement("div");card.className="prayer";
+        var admin="";
+        if(isLeader){
+          var tag=p.status==="approved"?'<span class="status-tag status-approved">approved</span>':'<span class="status-tag status-pending">pending</span>';
+          admin='<div class="admin-row">'+tag+(p.status!=="approved"?'<button class="btn btn-approve" data-approve="'+p.id+'">Approve</button>':'')+'<button class="btn btn-del" data-del="'+p.id+'">Delete</button></div>';
+        }
+        card.innerHTML='<div class="pr-text">'+escapeHtml(p.request)+'</div><div class="pr-meta">'+escapeHtml(who)+' · '+when+'</div>'+admin;
+        g.appendChild(card);
+      });
+      list.appendChild(g);
+    });
+    // wire admin buttons
+    $$("[data-approve]",list).forEach(function(b){b.addEventListener("click",function(){adminUpdate(b.dataset.approve,{status:"approved"});});});
+    $$("[data-del]",list).forEach(function(b){b.addEventListener("click",function(){ if(confirm("Delete this request?")) adminDelete(b.dataset.del); });});
+  }
+  function escapeHtml(s){return (s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+
+  function adminUpdate(id,patch){ if(!sb)return; sb.from("prayer_requests").update(patch).eq("id",id).then(function(){loadPrayers();}); }
+  function adminDelete(id){ if(!sb)return; sb.from("prayer_requests").delete().eq("id",id).then(function(){loadPrayers();}); }
+
+  /* submit modal */
+  var submitModal=$("#submitModal");
+  $("#openSubmit").addEventListener("click",function(){submitModal.classList.add("open");});
+  var authModal=$("#authModal");
+  $("#adminLink").addEventListener("click",function(){ if(isLeader){ toggleAdmin(); } else { authModal.classList.add("open"); } });
+  $$("[data-mclose]").forEach(function(e){e.addEventListener("click",function(){e.closest(".modal").classList.remove("open");});});
+
+  function pmsg(elId,t,k){var m=$(elId);m.textContent=t;m.className="msg "+(k||"")+" show";}
+
+  $("#prayerForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!sb){ pmsg("#submitMsg","Prayer submissions aren't connected yet.","err"); return; }
+    var row={category:pfCat.value,name:($("#pfName").value.trim()||null),request:$("#pfText").value.trim(),status:"pending"};
+    if(!row.request) return;
+    pmsg("#submitMsg","Sending…");
+    sb.from("prayer_requests").insert(row).then(function(r){
+      if(r.error){ pmsg("#submitMsg","Sorry — "+r.error.message,"err"); }
+      else { pmsg("#submitMsg","Thank you. Your request was received and will be reviewed. 🙏","ok"); $("#prayerForm").reset(); setTimeout(function(){submitModal.classList.remove("open");$("#submitMsg").className="msg";},1800); }
+    });
+  });
+
+  /* admin auth */
+  function aMsg(t,k){var m=$("#authMsg");m.textContent=t;m.className="msg "+(k||"")+" show";}
+  if(sb){
+    if(!ENABLE_GOOGLE) $("#googleBtn").style.display="none";
+    $("#magicForm").addEventListener("submit",function(e){
+      e.preventDefault(); var email=$("#authEmail").value.trim(); if(!email)return; aMsg("Sending link…");
+      sb.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.href.split("#")[0]}}).then(function(r){ aMsg(r.error?("Error: "+r.error.message):"Check your inbox for the sign-in link ✉️",r.error?"err":"ok"); });
+    });
+    $("#googleBtn").addEventListener("click",function(){
+      aMsg("Opening Google…");
+      sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0]}}).then(function(r){ if(r&&r.error) aMsg("Google sign-in isn't enabled — use the email link.","err"); });
+    });
+    sb.auth.getSession().then(function(r){ handleSession(r.data.session); });
+    sb.auth.onAuthStateChange(function(_e,s){ handleSession(s); });
+  }
+  function handleSession(session){
+    currentUser=session?session.user:null;
+    if(!currentUser){ isLeader=false; return; }
+    authModal.classList.remove("open");
+    sb.from("app_roles").select("role").eq("user_id",currentUser.id).maybeSingle().then(function(r){
+      isLeader=!!(r.data && r.data.role==="leader");
+      var link=$("#adminLink");
+      link.textContent=isLeader?("Prayer admin (signed in) · sign out"):("Signed in — awaiting leader access");
+      loadPrayers();
+    });
+  }
+  function toggleAdmin(){ if(confirm("Sign out of the prayer admin?")){ sb.auth.signOut().then(function(){ isLeader=false; currentUser=null; $("#adminLink").textContent="Prayer team sign-in"; loadPrayers(); }); } }
+
+  /* init */
+  loadPrayers();
+})();
+</script>
+</body>
+</html>
